@@ -17,4 +17,5 @@ public interface TimeSlotRepository extends JpaRepository<TimeSlot, Long> {
             LocalDate today
     );
     long countByStatus(SlotStatus status);
+    long countByDoctorIdAndStatusAndSlotDateGreaterThanEqual(Long doctorId, SlotStatus status, LocalDate today);
 }

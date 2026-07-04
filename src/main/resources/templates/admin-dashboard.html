@@ -9,6 +9,10 @@
         <article class="stat-card"><span>Total Users</span><strong th:text="${users}">0</strong></article>
         <article class="stat-card"><span>Pending Doctors</span><strong th:text="${pendingDoctors}">0</strong></article>
         <article class="stat-card"><span>Appointments</span><strong th:text="${appointments}">0</strong></article>
+        <article class="stat-card"><span>Approved</span><strong th:text="${approvedAppointments}">0</strong></article>
+        <article class="stat-card"><span>Completed</span><strong th:text="${completedAppointments}">0</strong></article>
+        <article class="stat-card"><span>Cancelled</span><strong th:text="${cancelledAppointments}">0</strong></article>
+        <article class="stat-card"><span>Open Slots</span><strong th:text="${availableSlots}">0</strong></article>
     </section>
     <section class="panel">
         <div class="panel-title"><h2>Recent Appointments</h2><a th:href="@{/admin/appointments}">View all</a></div>
@@ -19,6 +23,19 @@
                 <td th:text="${a.doctor.name}"></td>
                 <td th:text="${a.slot.slotDate + ' ' + a.slot.startTime}"></td>
                 <td><span class="status" th:classappend="${a.status.name().toLowerCase()}" th:text="${a.status}"></span></td>
+            </tr>
+        </table>
+    </section>
+    <section class="panel mt">
+        <h2>Audit Logs</h2>
+        <table>
+            <tr><th>Time</th><th>Actor</th><th>Action</th><th>Target</th><th>Details</th></tr>
+            <tr th:each="log : ${auditLogs}">
+                <td th:text="${log.createdAt}"></td>
+                <td th:text="${log.actor != null ? log.actor.name : 'System'}"></td>
+                <td th:text="${log.action}"></td>
+                <td th:text="${log.targetType + ' #' + log.targetId}"></td>
+                <td th:text="${log.details}"></td>
             </tr>
         </table>
     </section>

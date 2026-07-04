@@ -4,21 +4,29 @@ import com.medislot.app.entity.Appointment;
 import com.medislot.app.entity.AppointmentStatus;
 import com.medislot.app.entity.DoctorProfile;
 import com.medislot.app.entity.NotificationType;
+import com.medislot.app.entity.PatientHistory;
+import com.medislot.app.entity.Prescription;
 import com.medislot.app.entity.Review;
 import com.medislot.app.entity.SlotStatus;
 import com.medislot.app.entity.TimeSlot;
 import com.medislot.app.entity.User;
 import com.medislot.app.entity.VerificationStatus;
+import com.medislot.app.entity.WaitlistEntry;
+import com.medislot.app.entity.WaitlistStatus;
 import com.medislot.app.repository.AppointmentRepository;
 import com.medislot.app.repository.DoctorProfileRepository;
+import com.medislot.app.repository.PatientHistoryRepository;
+import com.medislot.app.repository.PrescriptionRepository;
 import com.medislot.app.repository.ReviewRepository;
 import com.medislot.app.repository.TimeSlotRepository;
 import com.medislot.app.repository.UserRepository;
+import com.medislot.app.repository.WaitlistEntryRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.Comparator;
 import java.util.List;
 
 @Service
@@ -35,6 +43,10 @@ public class PatientService {
     private final ReviewRepository reviewRepository;
     private final UserRepository userRepository;
     private final NotificationService notificationService;
+    private final WaitlistEntryRepository waitlistEntryRepository;
+    private final PatientHistoryRepository patientHistoryRepository;
+    private final PrescriptionRepository prescriptionRepository;
+    private final AuditService auditService;
 
     public PatientService(
             DoctorProfileRepository doctorProfileRepository,
@@ -42,7 +54,11 @@ public class PatientService {
             AppointmentRepository appointmentRepository,
             ReviewRepository reviewRepository,
             UserRepository userRepository,
-            NotificationService notificationService
+            NotificationService notificationService,
+            WaitlistEntryRepository waitlistEntryRepository,
+            PatientHistoryRepository patientHistoryRepository,
+            PrescriptionRepository prescriptionRepository,
+            AuditService auditService
     ) {
         this.doctorProfileRepository = doctorProfileRepository;
         this.timeSlotRepository = timeSlotRepository;
@@ -50,6 +66,10 @@ public class PatientService {
         this.reviewRepository = reviewRepository;
         this.userRepository = userRepository;
         this.notificationService = notificationService;
+        this.waitlistEntryRepository = waitlistEntryRepository;
+        this.patientHistoryRepository = patientHistoryRepository;
+        this.prescriptionRepository = prescriptionRepository;
+        this.auditService = auditService;
     }
 
     public List<DoctorProfile> searchDoctors(Long specializationId, String city) {
@@ -75,8 +95,44 @@ public class PatientService {
                 doctorUserId, SlotStatus.AVAILABLE, LocalDate.now());
     }
 
+    public List<DoctorRecommendation> recommendations(Long specializationId, String city, String symptoms) {
+        String symptomText = symptoms == null ? "" : symptoms.toLowerCase();
+        return searchDoctors(specializationId, city).stream()
+                .map(doctor -> {
+                    long availableSlots = timeSlotRepository.countByDoctorIdAndStatusAndSlotDateGreaterThanEqual(
+                            doctor.getUser().getId(), SlotStatus.AVAILABLE, LocalDate.now());
+                    double rating = reviewRepository.averageRatingForDoctor(doctor.getUser().getId());
+                    int score = (int) Math.round(rating * 20) + (int) Math.min(availableSlots * 8, 32);
+                    String reason = "Good match based on verified profile";
+                    if (city != null && !city.isBlank() && doctor.getCity().equalsIgnoreCase(city.trim())) {
+                        score += 20;
+                        reason = "Same city with active availability";
+                    }
+                    String specializationName = doctor.getSpecialization().getName().toLowerCase();
+                    if (!symptomText.isBlank() && symptomText.contains(specializationName)) {
+                        score += 20;
+                        reason = "Symptoms match " + doctor.getSpecialization().getName();
+                    }
+                    return new DoctorRecommendation(doctor, rating, availableSlots, score, reason);
+                })
+                .sorted(Comparator.comparingInt(DoctorRecommendation::getScore).reversed())
+                .toList();
+    }
+
     public List<Appointment> appointments(Long patientUserId) {
         return appointmentRepository.findByPatientIdOrderByCreatedAtDesc(patientUserId);
+    }
+
+    public List<WaitlistEntry> waitlist(Long patientUserId) {
+        return waitlistEntryRepository.findByPatientIdOrderByCreatedAtDesc(patientUserId);
+    }
+
+    public List<PatientHistory> histories(Long patientUserId) {
+        return patientHistoryRepository.findByPatientIdOrderByVisitedAtDesc(patientUserId);
+    }
+
+    public List<Prescription> prescriptions(Long patientUserId) {
+        return prescriptionRepository.findByAppointmentPatientIdOrderByCreatedAtDesc(patientUserId);
     }
 
     @Transactional
@@ -110,6 +166,36 @@ public class PatientService {
         notificationService.create(slot.getDoctor(), "New appointment request",
                 patient.getName() + " booked a slot and is waiting for your approval.",
                 NotificationType.APPOINTMENT);
+        auditService.record(patient, "BOOK_APPOINTMENT", "Appointment", appointment.getId(),
+                "Booked slot " + slot.getId() + " with Dr. " + slot.getDoctor().getName());
+    }
+
+    @Transactional
+    public void joinWaitlist(Long patientUserId, Long doctorUserId, String reason) {
+        if (reason == null || reason.isBlank()) {
+            throw new IllegalArgumentException("Please enter appointment reason.");
+        }
+        if (waitlistEntryRepository.existsByPatientIdAndDoctorIdAndStatus(patientUserId, doctorUserId, WaitlistStatus.WAITING)) {
+            throw new IllegalArgumentException("You are already waiting for this doctor.");
+        }
+        User patient = userRepository.findById(patientUserId)
+                .orElseThrow(() -> new IllegalArgumentException("Patient not found."));
+        User doctor = userRepository.findById(doctorUserId)
+                .orElseThrow(() -> new IllegalArgumentException("Doctor not found."));
+        DoctorProfile profile = doctorProfileRepository.findByUserId(doctorUserId)
+                .orElseThrow(() -> new IllegalArgumentException("Doctor profile not found."));
+        if (profile.getVerificationStatus() != VerificationStatus.APPROVED) {
+            throw new IllegalArgumentException("Doctor is not available for waitlist.");
+        }
+        WaitlistEntry entry = new WaitlistEntry();
+        entry.setPatient(patient);
+        entry.setDoctor(doctor);
+        entry.setReason(reason.trim());
+        waitlistEntryRepository.save(entry);
+        notificationService.create(doctor, "New waitlist request",
+                patient.getName() + " joined your waitlist.", NotificationType.APPOINTMENT);
+        auditService.record(patient, "JOIN_WAITLIST", "Doctor", doctorUserId,
+                "Joined waitlist for Dr. " + doctor.getName());
     }
 
     @Transactional
@@ -125,6 +211,9 @@ public class PatientService {
         appointment.setStatus(AppointmentStatus.CANCELLED_BY_PATIENT);
         appointment.setUpdatedAt(LocalDateTime.now());
         appointment.getSlot().setStatus(SlotStatus.AVAILABLE);
+        notifyNextWaitlistPatient(appointment.getDoctor(), appointment.getSlot());
+        auditService.record(appointment.getPatient(), "CANCEL_APPOINTMENT", "Appointment", appointmentId,
+                "Patient cancelled appointment.");
     }
 
     @Transactional
@@ -151,5 +240,17 @@ public class PatientService {
         review.setRating(rating);
         review.setComment(comment);
         reviewRepository.save(review);
+    }
+
+    public void notifyNextWaitlistPatient(User doctor, TimeSlot slot) {
+        waitlistEntryRepository.findFirstByDoctorIdAndStatusOrderByCreatedAtAsc(doctor.getId(), WaitlistStatus.WAITING)
+                .ifPresent(entry -> {
+                    entry.setStatus(WaitlistStatus.NOTIFIED);
+                    entry.setUpdatedAt(LocalDateTime.now());
+                    notificationService.create(entry.getPatient(), "Slot available",
+                            "A slot opened with Dr. " + doctor.getName() + " on " + slot.getSlotDate()
+                                    + " at " + slot.getStartTime() + ". Book it before someone else does.",
+                            NotificationType.APPOINTMENT);
+                });
     }
 }

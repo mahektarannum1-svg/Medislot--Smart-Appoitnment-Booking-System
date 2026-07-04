@@ -1,8 +1,12 @@
 package com.medislot.app.controller;
 
+import com.medislot.app.entity.AppointmentStatus;
 import com.medislot.app.entity.Role;
+import com.medislot.app.entity.SlotStatus;
 import com.medislot.app.repository.AppointmentRepository;
+import com.medislot.app.repository.TimeSlotRepository;
 import com.medislot.app.service.AdminService;
+import com.medislot.app.service.AuditService;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -18,10 +22,19 @@ public class AdminController {
 
     private final AdminService adminService;
     private final AppointmentRepository appointmentRepository;
+    private final TimeSlotRepository timeSlotRepository;
+    private final AuditService auditService;
 
-    public AdminController(AdminService adminService, AppointmentRepository appointmentRepository) {
+    public AdminController(
+            AdminService adminService,
+            AppointmentRepository appointmentRepository,
+            TimeSlotRepository timeSlotRepository,
+            AuditService auditService
+    ) {
         this.adminService = adminService;
         this.appointmentRepository = appointmentRepository;
+        this.timeSlotRepository = timeSlotRepository;
+        this.auditService = auditService;
     }
 
     @GetMapping("/dashboard")
@@ -31,7 +44,13 @@ public class AdminController {
         model.addAttribute("users", adminService.users().size());
         model.addAttribute("pendingDoctors", adminService.pendingDoctors().size());
         model.addAttribute("appointments", adminService.totalAppointments());
+        model.addAttribute("approvedAppointments", appointmentRepository.countByStatus(AppointmentStatus.APPROVED));
+        model.addAttribute("completedAppointments", appointmentRepository.countByStatus(AppointmentStatus.COMPLETED));
+        model.addAttribute("cancelledAppointments", appointmentRepository.countByStatus(AppointmentStatus.CANCELLED_BY_PATIENT)
+                + appointmentRepository.countByStatus(AppointmentStatus.CANCELLED_BY_DOCTOR));
+        model.addAttribute("availableSlots", timeSlotRepository.countByStatus(SlotStatus.AVAILABLE));
         model.addAttribute("recentAppointments", appointmentRepository.findAllByOrderByCreatedAtDesc());
+        model.addAttribute("auditLogs", auditService.recent());
         return "admin-dashboard";
     }
 
@@ -46,6 +65,7 @@ public class AdminController {
     public String approveDoctor(@PathVariable Long id, @RequestParam(required = false) String remark, HttpSession session) {
         if (!isAdmin(session)) return "redirect:/login";
         adminService.approveDoctor(id, remark);
+        auditService.record((Long) session.getAttribute("userId"), "APPROVE_DOCTOR", "DoctorProfile", id, remark);
         return "redirect:/admin/doctors?approved";
     }
 
@@ -53,6 +73,7 @@ public class AdminController {
     public String rejectDoctor(@PathVariable Long id, @RequestParam(required = false) String remark, HttpSession session) {
         if (!isAdmin(session)) return "redirect:/login";
         adminService.rejectDoctor(id, remark);
+        auditService.record((Long) session.getAttribute("userId"), "REJECT_DOCTOR", "DoctorProfile", id, remark);
         return "redirect:/admin/doctors?rejected";
     }
 
@@ -60,6 +81,7 @@ public class AdminController {
     public String suspendDoctor(@PathVariable Long id, @RequestParam(required = false) String remark, HttpSession session) {
         if (!isAdmin(session)) return "redirect:/login";
         adminService.suspendDoctor(id, remark);
+        auditService.record((Long) session.getAttribute("userId"), "SUSPEND_DOCTOR", "DoctorProfile", id, remark);
         return "redirect:/admin/doctors?suspended";
     }
 
@@ -74,6 +96,7 @@ public class AdminController {
     public String toggleUser(@PathVariable Long id, HttpSession session, Model model) {
         if (!isAdmin(session)) return "redirect:/login";
         adminService.toggleUser(id, (Long) session.getAttribute("userId"));
+        auditService.record((Long) session.getAttribute("userId"), "TOGGLE_USER", "User", id, "Changed user enabled status.");
         return "redirect:/admin/users?toggled";
     }
 
@@ -89,6 +112,7 @@ public class AdminController {
         if (!isAdmin(session)) return "redirect:/login";
         try {
             adminService.saveSpecialization(name, description);
+            auditService.record((Long) session.getAttribute("userId"), "ADD_SPECIALIZATION", "Specialization", name, description);
             return "redirect:/admin/specializations?added";
         } catch (IllegalArgumentException ex) {
             model.addAttribute("error", ex.getMessage());

@@ -8,6 +8,11 @@
     <div class="alert danger" th:if="${error}" th:text="${error}"></div>
     <section class="panel">
         <p class="muted" th:if="${#lists.isEmpty(slots)}">No available slots for this doctor.</p>
+        <form th:if="${#lists.isEmpty(slots)}" th:action="@{/patient/waitlist}" method="post" class="inline-actions">
+            <input type="hidden" name="doctorId" th:value="${doctorId}">
+            <input name="reason" placeholder="Reason for joining waitlist" required>
+            <button class="button primary small">Join Waitlist</button>
+        </form>
         <table th:unless="${#lists.isEmpty(slots)}">
             <tr><th>Date</th><th>Time</th><th>Reason</th><th>Book</th></tr>
             <tr th:each="s : ${slots}">

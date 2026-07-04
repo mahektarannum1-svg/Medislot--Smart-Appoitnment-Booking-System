@@ -13,5 +13,6 @@ public interface AppointmentRepository extends JpaRepository<Appointment, Long> 
     List<Appointment> findAllByOrderByCreatedAtDesc();
     long countByStatus(AppointmentStatus status);
     long countByDoctorIdAndStatus(Long doctorId, AppointmentStatus status);
+    long countByPatientIdAndStatus(Long patientId, AppointmentStatus status);
     boolean existsBySlotIdAndStatusIn(Long slotId, Collection<AppointmentStatus> statuses);
 }

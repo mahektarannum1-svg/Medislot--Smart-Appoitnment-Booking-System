@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Smart Doctor Match')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav('MediSlot Patient')}"></nav>
+<main class="container">
+    <h1>Smart Doctor Match</h1>
+    <section class="panel">
+        <form th:action="@{/patient/recommendations}" method="get" class="filter-bar">
+            <select name="specializationId">
+                <option value="">All specializations</option>
+                <option th:each="s : ${specializations}" th:value="${s.id}" th:text="${s.name}" th:selected="${selectedSpecialization == s.id}"></option>
+            </select>
+            <input name="city" placeholder="Preferred city" th:value="${city}">
+            <input name="symptoms" placeholder="Symptoms or need" th:value="${symptoms}">
+            <button class="button primary">Rank Doctors</button>
+        </form>
+    </section>
+    <section class="doctor-grid">
+        <article class="doctor-card" th:each="r : ${recommendations}">
+            <h2 th:text="${r.doctor.user.name}"></h2>
+            <p class="muted" th:text="${r.doctor.specialization.name + ' | ' + r.doctor.qualification}"></p>
+            <p th:text="${r.reason}"></p>
+            <p><strong>Score:</strong> <span th:text="${r.score}"></span></p>
+            <p><strong>Rating:</strong> <span th:text="${#numbers.formatDecimal(r.averageRating, 1, 1)}"></span> / 5</p>
+            <p><strong>Open slots:</strong> <span th:text="${r.availableSlots}"></span></p>
+            <p><strong>Clinic:</strong> <span th:text="${r.doctor.clinicName + ', ' + r.doctor.city}"></span></p>
+            <a class="button primary" th:href="@{/patient/doctors/{id}/slots(id=${r.doctor.user.id})}">View Slots</a>
+        </article>
+    </section>
+</main>
+</body>
+</html>

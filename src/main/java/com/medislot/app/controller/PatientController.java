@@ -37,6 +37,9 @@ public class PatientController {
         if (patientId == null) return "redirect:/login";
         model.addAttribute("name", session.getAttribute("name"));
         model.addAttribute("appointments", patientService.appointments(patientId));
+        model.addAttribute("waitlist", patientService.waitlist(patientId));
+        model.addAttribute("histories", patientService.histories(patientId));
+        model.addAttribute("prescriptions", patientService.prescriptions(patientId));
         model.addAttribute("notifications", notificationService.forUser(patientId));
         return "patient-dashboard";
     }
@@ -51,9 +54,27 @@ public class PatientController {
         if (requirePatient(session) == null) return "redirect:/login";
         model.addAttribute("specializations", specializationRepository.findByActiveTrueOrderByNameAsc());
         model.addAttribute("doctors", patientService.searchDoctors(specializationId, city));
+        model.addAttribute("recommendations", patientService.recommendations(specializationId, city, null));
         model.addAttribute("selectedSpecialization", specializationId);
         model.addAttribute("city", city);
         return "patient-doctors";
+    }
+
+    @GetMapping("/recommendations")
+    public String recommendations(
+            @RequestParam(required = false) Long specializationId,
+            @RequestParam(required = false) String city,
+            @RequestParam(required = false) String symptoms,
+            HttpSession session,
+            Model model
+    ) {
+        if (requirePatient(session) == null) return "redirect:/login";
+        model.addAttribute("specializations", specializationRepository.findByActiveTrueOrderByNameAsc());
+        model.addAttribute("recommendations", patientService.recommendations(specializationId, city, symptoms));
+        model.addAttribute("selectedSpecialization", specializationId);
+        model.addAttribute("city", city);
+        model.addAttribute("symptoms", symptoms);
+        return "patient-recommendations";
     }
 
     @GetMapping("/doctors/{doctorId}/slots")
@@ -62,6 +83,21 @@ public class PatientController {
         model.addAttribute("slots", patientService.availableSlots(doctorId));
         model.addAttribute("doctorId", doctorId);
         return "patient-slots";
+    }
+
+    @PostMapping("/waitlist")
+    public String waitlist(@RequestParam Long doctorId, @RequestParam String reason, HttpSession session, Model model) {
+        Long patientId = requirePatient(session);
+        if (patientId == null) return "redirect:/login";
+        try {
+            patientService.joinWaitlist(patientId, doctorId, reason);
+            return "redirect:/patient/dashboard?waitlisted";
+        } catch (IllegalArgumentException ex) {
+            model.addAttribute("error", ex.getMessage());
+            model.addAttribute("slots", patientService.availableSlots(doctorId));
+            model.addAttribute("doctorId", doctorId);
+            return "patient-slots";
+        }
     }
 
     @PostMapping("/book")

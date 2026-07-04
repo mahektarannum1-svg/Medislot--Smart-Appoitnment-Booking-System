@@ -2,6 +2,10 @@ CREATE DATABASE IF NOT EXISTS medislot_db;
 USE medislot_db;
 
 DROP TABLE IF EXISTS reviews;
+DROP TABLE IF EXISTS patient_histories;
+DROP TABLE IF EXISTS prescriptions;
+DROP TABLE IF EXISTS waitlist_entries;
+DROP TABLE IF EXISTS audit_logs;
 DROP TABLE IF EXISTS notifications;
 DROP TABLE IF EXISTS appointments;
 DROP TABLE IF EXISTS time_slots;
@@ -108,4 +112,53 @@ CREATE TABLE notifications (
     read_status BIT NOT NULL,
     created_at DATETIME NOT NULL,
     CONSTRAINT fk_notification_user FOREIGN KEY (user_id) REFERENCES users(id)
+);
+
+CREATE TABLE waitlist_entries (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    patient_id BIGINT NOT NULL,
+    doctor_id BIGINT NOT NULL,
+    reason VARCHAR(500) NOT NULL,
+    status VARCHAR(20) NOT NULL,
+    created_at DATETIME NOT NULL,
+    updated_at DATETIME,
+    CONSTRAINT fk_wait_patient FOREIGN KEY (patient_id) REFERENCES users(id),
+    CONSTRAINT fk_wait_doctor FOREIGN KEY (doctor_id) REFERENCES users(id)
+);
+
+CREATE TABLE prescriptions (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    appointment_id BIGINT NOT NULL UNIQUE,
+    diagnosis VARCHAR(500) NOT NULL,
+    medicines VARCHAR(1000) NOT NULL,
+    doctor_notes VARCHAR(1000),
+    follow_up_date DATE,
+    created_at DATETIME NOT NULL,
+    CONSTRAINT fk_prescription_appt FOREIGN KEY (appointment_id) REFERENCES appointments(id)
+);
+
+CREATE TABLE patient_histories (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    patient_id BIGINT NOT NULL,
+    doctor_id BIGINT NOT NULL,
+    appointment_id BIGINT NOT NULL UNIQUE,
+    visit_reason VARCHAR(500) NOT NULL,
+    diagnosis VARCHAR(500),
+    medicines VARCHAR(1000),
+    notes VARCHAR(1000),
+    visited_at DATETIME NOT NULL,
+    CONSTRAINT fk_history_patient FOREIGN KEY (patient_id) REFERENCES users(id),
+    CONSTRAINT fk_history_doctor FOREIGN KEY (doctor_id) REFERENCES users(id),
+    CONSTRAINT fk_history_appt FOREIGN KEY (appointment_id) REFERENCES appointments(id)
+);
+
+CREATE TABLE audit_logs (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    actor_id BIGINT,
+    action VARCHAR(80) NOT NULL,
+    target_type VARCHAR(80) NOT NULL,
+    target_id VARCHAR(80),
+    details VARCHAR(700),
+    created_at DATETIME NOT NULL,
+    CONSTRAINT fk_audit_actor FOREIGN KEY (actor_id) REFERENCES users(id)
 );

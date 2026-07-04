@@ -4,12 +4,16 @@ import com.medislot.app.entity.Appointment;
 import com.medislot.app.entity.AppointmentStatus;
 import com.medislot.app.entity.DoctorProfile;
 import com.medislot.app.entity.NotificationType;
+import com.medislot.app.entity.PatientHistory;
+import com.medislot.app.entity.Prescription;
 import com.medislot.app.entity.SlotStatus;
 import com.medislot.app.entity.TimeSlot;
 import com.medislot.app.entity.User;
 import com.medislot.app.entity.VerificationStatus;
 import com.medislot.app.repository.AppointmentRepository;
 import com.medislot.app.repository.DoctorProfileRepository;
+import com.medislot.app.repository.PatientHistoryRepository;
+import com.medislot.app.repository.PrescriptionRepository;
 import com.medislot.app.repository.TimeSlotRepository;
 import com.medislot.app.repository.UserRepository;
 import org.springframework.stereotype.Service;
@@ -28,19 +32,31 @@ public class DoctorService {
     private final TimeSlotRepository timeSlotRepository;
     private final AppointmentRepository appointmentRepository;
     private final NotificationService notificationService;
+    private final PrescriptionRepository prescriptionRepository;
+    private final PatientHistoryRepository patientHistoryRepository;
+    private final PatientService patientService;
+    private final AuditService auditService;
 
     public DoctorService(
             UserRepository userRepository,
             DoctorProfileRepository doctorProfileRepository,
             TimeSlotRepository timeSlotRepository,
             AppointmentRepository appointmentRepository,
-            NotificationService notificationService
+            NotificationService notificationService,
+            PrescriptionRepository prescriptionRepository,
+            PatientHistoryRepository patientHistoryRepository,
+            PatientService patientService,
+            AuditService auditService
     ) {
         this.userRepository = userRepository;
         this.doctorProfileRepository = doctorProfileRepository;
         this.timeSlotRepository = timeSlotRepository;
         this.appointmentRepository = appointmentRepository;
         this.notificationService = notificationService;
+        this.prescriptionRepository = prescriptionRepository;
+        this.patientHistoryRepository = patientHistoryRepository;
+        this.patientService = patientService;
+        this.auditService = auditService;
     }
 
     public DoctorProfile profile(Long doctorUserId) {
@@ -87,6 +103,8 @@ public class DoctorService {
             }
             cursor = cursor.plusMinutes(durationMinutes);
         }
+        auditService.record(doctor, "CREATE_SLOTS", "Doctor", doctorUserId,
+                "Created slots on " + date + " from " + start + " to " + end);
     }
 
     @Transactional
@@ -100,6 +118,8 @@ public class DoctorService {
         notificationService.create(appointment.getPatient(), "Appointment approved",
                 "Dr. " + appointment.getDoctor().getName() + " approved your appointment.",
                 NotificationType.APPOINTMENT);
+        auditService.record(appointment.getDoctor(), "APPROVE_APPOINTMENT", "Appointment", appointmentId,
+                "Doctor approved appointment request.");
     }
 
     @Transactional
@@ -114,16 +134,51 @@ public class DoctorService {
         notificationService.create(appointment.getPatient(), "Appointment rejected",
                 "Dr. " + appointment.getDoctor().getName() + " rejected your appointment.",
                 NotificationType.APPOINTMENT);
+        patientService.notifyNextWaitlistPatient(appointment.getDoctor(), appointment.getSlot());
+        auditService.record(appointment.getDoctor(), "REJECT_APPOINTMENT", "Appointment", appointmentId,
+                "Doctor rejected appointment request.");
     }
 
     @Transactional
-    public void completeAppointment(Long appointmentId, Long doctorUserId) {
+    public void completeAppointment(Long appointmentId, Long doctorUserId, String diagnosis, String medicines, String notes, LocalDate followUpDate) {
         Appointment appointment = getDoctorAppointment(appointmentId, doctorUserId);
         if (appointment.getStatus() != AppointmentStatus.APPROVED) {
             throw new IllegalArgumentException("Only approved appointments can be completed.");
         }
+        if (diagnosis == null || diagnosis.isBlank() || medicines == null || medicines.isBlank()) {
+            throw new IllegalArgumentException("Diagnosis and medicines are required to complete the visit.");
+        }
         appointment.setStatus(AppointmentStatus.COMPLETED);
         appointment.setUpdatedAt(LocalDateTime.now());
+        savePrescriptionAndHistory(appointment, diagnosis.trim(), medicines.trim(), notes, followUpDate);
+        notificationService.create(appointment.getPatient(), "Visit summary ready",
+                "Dr. " + appointment.getDoctor().getName() + " added your prescription and visit history.",
+                NotificationType.APPOINTMENT);
+        auditService.record(appointment.getDoctor(), "COMPLETE_APPOINTMENT", "Appointment", appointmentId,
+                "Doctor completed visit and saved patient history.");
+    }
+
+    private void savePrescriptionAndHistory(Appointment appointment, String diagnosis, String medicines, String notes, LocalDate followUpDate) {
+        if (!prescriptionRepository.existsByAppointmentId(appointment.getId())) {
+            Prescription prescription = new Prescription();
+            prescription.setAppointment(appointment);
+            prescription.setDiagnosis(diagnosis);
+            prescription.setMedicines(medicines);
+            prescription.setDoctorNotes(notes);
+            prescription.setFollowUpDate(followUpDate);
+            prescriptionRepository.save(prescription);
+        }
+        if (!patientHistoryRepository.existsByAppointmentId(appointment.getId())) {
+            PatientHistory history = new PatientHistory();
+            history.setAppointment(appointment);
+            history.setPatient(appointment.getPatient());
+            history.setDoctor(appointment.getDoctor());
+            history.setVisitReason(appointment.getReason());
+            history.setDiagnosis(diagnosis);
+            history.setMedicines(medicines);
+            history.setNotes(notes);
+            patientHistoryRepository.save(history);
+        }
     }
 
     private Appointment getDoctorAppointment(Long appointmentId, Long doctorUserId) {

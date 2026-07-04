@@ -1,37 +1,51 @@
-D:\DCLprojects\medislot-smart-appointment\src\main\java\com\medislot\app\config\AppConfig.java
-D:\DCLprojects\medislot-smart-appointment\src\main\java\com\medislot\app\config\AuthInterceptor.java
-D:\DCLprojects\medislot-smart-appointment\src\main\java\com\medislot\app\config\DataInitializer.java
-D:\DCLprojects\medislot-smart-appointment\src\main\java\com\medislot\app\config\WebConfig.java
-D:\DCLprojects\medislot-smart-appointment\src\main\java\com\medislot\app\controller\AdminController.java
-D:\DCLprojects\medislot-smart-appointment\src\main\java\com\medislot\app\controller\AuthController.java
-D:\DCLprojects\medislot-smart-appointment\src\main\java\com\medislot\app\controller\DoctorController.java
-D:\DCLprojects\medislot-smart-appointment\src\main\java\com\medislot\app\controller\PatientController.java
-D:\DCLprojects\medislot-smart-appointment\src\main\java\com\medislot\app\entity\Appointment.java
-D:\DCLprojects\medislot-smart-appointment\src\main\java\com\medislot\app\entity\AppointmentStatus.java
-D:\DCLprojects\medislot-smart-appointment\src\main\java\com\medislot\app\entity\DoctorProfile.java
-D:\DCLprojects\medislot-smart-appointment\src\main\java\com\medislot\app\entity\Gender.java
-D:\DCLprojects\medislot-smart-appointment\src\main\java\com\medislot\app\entity\Notification.java
-D:\DCLprojects\medislot-smart-appointment\src\main\java\com\medislot\app\entity\NotificationType.java
-D:\DCLprojects\medislot-smart-appointment\src\main\java\com\medislot\app\entity\PatientProfile.java
-D:\DCLprojects\medislot-smart-appointment\src\main\java\com\medislot\app\entity\PaymentStatus.java
-D:\DCLprojects\medislot-smart-appointment\src\main\java\com\medislot\app\entity\Review.java
-D:\DCLprojects\medislot-smart-appointment\src\main\java\com\medislot\app\entity\Role.java
-D:\DCLprojects\medislot-smart-appointment\src\main\java\com\medislot\app\entity\SlotStatus.java
-D:\DCLprojects\medislot-smart-appointment\src\main\java\com\medislot\app\entity\Specialization.java
-D:\DCLprojects\medislot-smart-appointment\src\main\java\com\medislot\app\entity\TimeSlot.java
-D:\DCLprojects\medislot-smart-appointment\src\main\java\com\medislot\app\entity\User.java
-D:\DCLprojects\medislot-smart-appointment\src\main\java\com\medislot\app\entity\VerificationStatus.java
-D:\DCLprojects\medislot-smart-appointment\src\main\java\com\medislot\app\MediSlotApplication.java
-D:\DCLprojects\medislot-smart-appointment\src\main\java\com\medislot\app\repository\AppointmentRepository.java
-D:\DCLprojects\medislot-smart-appointment\src\main\java\com\medislot\app\repository\DoctorProfileRepository.java
-D:\DCLprojects\medislot-smart-appointment\src\main\java\com\medislot\app\repository\NotificationRepository.java
-D:\DCLprojects\medislot-smart-appointment\src\main\java\com\medislot\app\repository\PatientProfileRepository.java
-D:\DCLprojects\medislot-smart-appointment\src\main\java\com\medislot\app\repository\ReviewRepository.java
-D:\DCLprojects\medislot-smart-appointment\src\main\java\com\medislot\app\repository\SpecializationRepository.java
-D:\DCLprojects\medislot-smart-appointment\src\main\java\com\medislot\app\repository\TimeSlotRepository.java
-D:\DCLprojects\medislot-smart-appointment\src\main\java\com\medislot\app\repository\UserRepository.java
-D:\DCLprojects\medislot-smart-appointment\src\main\java\com\medislot\app\service\AdminService.java
-D:\DCLprojects\medislot-smart-appointment\src\main\java\com\medislot\app\service\AuthService.java
-D:\DCLprojects\medislot-smart-appointment\src\main\java\com\medislot\app\service\DoctorService.java
-D:\DCLprojects\medislot-smart-appointment\src\main\java\com\medislot\app\service\NotificationService.java
-D:\DCLprojects\medislot-smart-appointment\src\main\java\com\medislot\app\service\PatientService.java
+C:\Users\adv danish\Documents\Codex\2026-07-02\c-users-adv-danish-downloads-medislot-2\work\medislot-smart-appointment\src\main\java\com\medislot\app\config\AppConfig.java
+C:\Users\adv danish\Documents\Codex\2026-07-02\c-users-adv-danish-downloads-medislot-2\work\medislot-smart-appointment\src\main\java\com\medislot\app\config\AuthInterceptor.java
+C:\Users\adv danish\Documents\Codex\2026-07-02\c-users-adv-danish-downloads-medislot-2\work\medislot-smart-appointment\src\main\java\com\medislot\app\config\DataInitializer.java
+C:\Users\adv danish\Documents\Codex\2026-07-02\c-users-adv-danish-downloads-medislot-2\work\medislot-smart-appointment\src\main\java\com\medislot\app\config\SecurityConfig.java
+C:\Users\adv danish\Documents\Codex\2026-07-02\c-users-adv-danish-downloads-medislot-2\work\medislot-smart-appointment\src\main\java\com\medislot\app\config\SessionSecurityFilter.java
+C:\Users\adv danish\Documents\Codex\2026-07-02\c-users-adv-danish-downloads-medislot-2\work\medislot-smart-appointment\src\main\java\com\medislot\app\config\WebConfig.java
+C:\Users\adv danish\Documents\Codex\2026-07-02\c-users-adv-danish-downloads-medislot-2\work\medislot-smart-appointment\src\main\java\com\medislot\app\controller\AdminController.java
+C:\Users\adv danish\Documents\Codex\2026-07-02\c-users-adv-danish-downloads-medislot-2\work\medislot-smart-appointment\src\main\java\com\medislot\app\controller\ApiController.java
+C:\Users\adv danish\Documents\Codex\2026-07-02\c-users-adv-danish-downloads-medislot-2\work\medislot-smart-appointment\src\main\java\com\medislot\app\controller\AuthController.java
+C:\Users\adv danish\Documents\Codex\2026-07-02\c-users-adv-danish-downloads-medislot-2\work\medislot-smart-appointment\src\main\java\com\medislot\app\controller\DoctorController.java
+C:\Users\adv danish\Documents\Codex\2026-07-02\c-users-adv-danish-downloads-medislot-2\work\medislot-smart-appointment\src\main\java\com\medislot\app\controller\PatientController.java
+C:\Users\adv danish\Documents\Codex\2026-07-02\c-users-adv-danish-downloads-medislot-2\work\medislot-smart-appointment\src\main\java\com\medislot\app\entity\Appointment.java
+C:\Users\adv danish\Documents\Codex\2026-07-02\c-users-adv-danish-downloads-medislot-2\work\medislot-smart-appointment\src\main\java\com\medislot\app\entity\AppointmentStatus.java
+C:\Users\adv danish\Documents\Codex\2026-07-02\c-users-adv-danish-downloads-medislot-2\work\medislot-smart-appointment\src\main\java\com\medislot\app\entity\AuditLog.java
+C:\Users\adv danish\Documents\Codex\2026-07-02\c-users-adv-danish-downloads-medislot-2\work\medislot-smart-appointment\src\main\java\com\medislot\app\entity\DoctorProfile.java
+C:\Users\adv danish\Documents\Codex\2026-07-02\c-users-adv-danish-downloads-medislot-2\work\medislot-smart-appointment\src\main\java\com\medislot\app\entity\Gender.java
+C:\Users\adv danish\Documents\Codex\2026-07-02\c-users-adv-danish-downloads-medislot-2\work\medislot-smart-appointment\src\main\java\com\medislot\app\entity\Notification.java
+C:\Users\adv danish\Documents\Codex\2026-07-02\c-users-adv-danish-downloads-medislot-2\work\medislot-smart-appointment\src\main\java\com\medislot\app\entity\NotificationType.java
+C:\Users\adv danish\Documents\Codex\2026-07-02\c-users-adv-danish-downloads-medislot-2\work\medislot-smart-appointment\src\main\java\com\medislot\app\entity\PatientHistory.java
+C:\Users\adv danish\Documents\Codex\2026-07-02\c-users-adv-danish-downloads-medislot-2\work\medislot-smart-appointment\src\main\java\com\medislot\app\entity\PatientProfile.java
+C:\Users\adv danish\Documents\Codex\2026-07-02\c-users-adv-danish-downloads-medislot-2\work\medislot-smart-appointment\src\main\java\com\medislot\app\entity\PaymentStatus.java
+C:\Users\adv danish\Documents\Codex\2026-07-02\c-users-adv-danish-downloads-medislot-2\work\medislot-smart-appointment\src\main\java\com\medislot\app\entity\Prescription.java
+C:\Users\adv danish\Documents\Codex\2026-07-02\c-users-adv-danish-downloads-medislot-2\work\medislot-smart-appointment\src\main\java\com\medislot\app\entity\Review.java
+C:\Users\adv danish\Documents\Codex\2026-07-02\c-users-adv-danish-downloads-medislot-2\work\medislot-smart-appointment\src\main\java\com\medislot\app\entity\Role.java
+C:\Users\adv danish\Documents\Codex\2026-07-02\c-users-adv-danish-downloads-medislot-2\work\medislot-smart-appointment\src\main\java\com\medislot\app\entity\SlotStatus.java
+C:\Users\adv danish\Documents\Codex\2026-07-02\c-users-adv-danish-downloads-medislot-2\work\medislot-smart-appointment\src\main\java\com\medislot\app\entity\Specialization.java
+C:\Users\adv danish\Documents\Codex\2026-07-02\c-users-adv-danish-downloads-medislot-2\work\medislot-smart-appointment\src\main\java\com\medislot\app\entity\TimeSlot.java
+C:\Users\adv danish\Documents\Codex\2026-07-02\c-users-adv-danish-downloads-medislot-2\work\medislot-smart-appointment\src\main\java\com\medislot\app\entity\User.java
+C:\Users\adv danish\Documents\Codex\2026-07-02\c-users-adv-danish-downloads-medislot-2\work\medislot-smart-appointment\src\main\java\com\medislot\app\entity\VerificationStatus.java
+C:\Users\adv danish\Documents\Codex\2026-07-02\c-users-adv-danish-downloads-medislot-2\work\medislot-smart-appointment\src\main\java\com\medislot\app\entity\WaitlistEntry.java
+C:\Users\adv danish\Documents\Codex\2026-07-02\c-users-adv-danish-downloads-medislot-2\work\medislot-smart-appointment\src\main\java\com\medislot\app\entity\WaitlistStatus.java
+C:\Users\adv danish\Documents\Codex\2026-07-02\c-users-adv-danish-downloads-medislot-2\work\medislot-smart-appointment\src\main\java\com\medislot\app\MediSlotApplication.java
+C:\Users\adv danish\Documents\Codex\2026-07-02\c-users-adv-danish-downloads-medislot-2\work\medislot-smart-appointment\src\main\java\com\medislot\app\repository\AppointmentRepository.java
+C:\Users\adv danish\Documents\Codex\2026-07-02\c-users-adv-danish-downloads-medislot-2\work\medislot-smart-appointment\src\main\java\com\medislot\app\repository\AuditLogRepository.java
+C:\Users\adv danish\Documents\Codex\2026-07-02\c-users-adv-danish-downloads-medislot-2\work\medislot-smart-appointment\src\main\java\com\medislot\app\repository\DoctorProfileRepository.java
+C:\Users\adv danish\Documents\Codex\2026-07-02\c-users-adv-danish-downloads-medislot-2\work\medislot-smart-appointment\src\main\java\com\medislot\app\repository\NotificationRepository.java
+C:\Users\adv danish\Documents\Codex\2026-07-02\c-users-adv-danish-downloads-medislot-2\work\medislot-smart-appointment\src\main\java\com\medislot\app\repository\PatientHistoryRepository.java
+C:\Users\adv danish\Documents\Codex\2026-07-02\c-users-adv-danish-downloads-medislot-2\work\medislot-smart-appointment\src\main\java\com\medislot\app\repository\PatientProfileRepository.java
+C:\Users\adv danish\Documents\Codex\2026-07-02\c-users-adv-danish-downloads-medislot-2\work\medislot-smart-appointment\src\main\java\com\medislot\app\repository\PrescriptionRepository.java
+C:\Users\adv danish\Documents\Codex\2026-07-02\c-users-adv-danish-downloads-medislot-2\work\medislot-smart-appointment\src\main\java\com\medislot\app\repository\ReviewRepository.java
+C:\Users\adv danish\Documents\Codex\2026-07-02\c-users-adv-danish-downloads-medislot-2\work\medislot-smart-appointment\src\main\java\com\medislot\app\repository\SpecializationRepository.java
+C:\Users\adv danish\Documents\Codex\2026-07-02\c-users-adv-danish-downloads-medislot-2\work\medislot-smart-appointment\src\main\java\com\medislot\app\repository\TimeSlotRepository.java
+C:\Users\adv danish\Documents\Codex\2026-07-02\c-users-adv-danish-downloads-medislot-2\work\medislot-smart-appointment\src\main\java\com\medislot\app\repository\UserRepository.java
+C:\Users\adv danish\Documents\Codex\2026-07-02\c-users-adv-danish-downloads-medislot-2\work\medislot-smart-appointment\src\main\java\com\medislot\app\repository\WaitlistEntryRepository.java
+C:\Users\adv danish\Documents\Codex\2026-07-02\c-users-adv-danish-downloads-medislot-2\work\medislot-smart-appointment\src\main\java\com\medislot\app\service\AdminService.java
+C:\Users\adv danish\Documents\Codex\2026-07-02\c-users-adv-danish-downloads-medislot-2\work\medislot-smart-appointment\src\main\java\com\medislot\app\service\AuditService.java
+C:\Users\adv danish\Documents\Codex\2026-07-02\c-users-adv-danish-downloads-medislot-2\work\medislot-smart-appointment\src\main\java\com\medislot\app\service\AuthService.java
+C:\Users\adv danish\Documents\Codex\2026-07-02\c-users-adv-danish-downloads-medislot-2\work\medislot-smart-appointment\src\main\java\com\medislot\app\service\DoctorRecommendation.java
+C:\Users\adv danish\Documents\Codex\2026-07-02\c-users-adv-danish-downloads-medislot-2\work\medislot-smart-appointment\src\main\java\com\medislot\app\service\DoctorService.java
+C:\Users\adv danish\Documents\Codex\2026-07-02\c-users-adv-danish-downloads-medislot-2\work\medislot-smart-appointment\src\main\java\com\medislot\app\service\NotificationService.java
+C:\Users\adv danish\Documents\Codex\2026-07-02\c-users-adv-danish-downloads-medislot-2\work\medislot-smart-appointment\src\main\java\com\medislot\app\service\PatientService.java

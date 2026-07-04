@@ -4,20 +4,181 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>MediSlot</title>
-    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" href="/css/style.css" th:href="@{/css/style.css}">
 </head>
-<body>
-<main class="hero">
-    <section class="hero-content">
-        <p class="eyebrow">Verified Doctor Appointment Platform</p>
-        <h1>MediSlot</h1>
-        <p>Patients book verified doctors. Doctors work after admin approval. Admin controls trust, slots, and appointment workflow.</p>
-        <div class="hero-actions">
-            <a class="button primary" th:href="@{/login}">Login</a>
-            <a class="button" th:href="@{/register/patient}">Patient Signup</a>
-            <a class="button" th:href="@{/register/doctor}">Doctor Apply</a>
+<body class="market-body">
+<main class="market-shell">
+    <section class="market-hero" aria-label="MediSlot landing page">
+        <nav class="market-nav" aria-label="Primary navigation">
+            <a class="market-brand" th:href="@{/}">
+                <span class="market-mark" aria-hidden="true"></span>
+                <span>MediSlot</span>
+            </a>
+            <div class="market-links">
+                <a href="#workflow">Workflow</a>
+                <a href="#trust">Verification</a>
+                <a th:href="@{/register/patient}">Patients</a>
+                <a th:href="@{/register/doctor}">Doctors</a>
+                <a th:href="@{/login}">Admin</a>
+            </div>
+            <a class="market-nav-cta" th:href="@{/login}">Open Portal <span>-></span></a>
+        </nav>
+
+        <div class="market-hero-copy">
+            <p class="market-kicker">MEDISLOT</p>
+            <h1>Making Healthcare Appointments Flow</h1>
+            <p>Verified doctors, live slots, patient bookings, and admin approvals in one interactive clinical workspace.</p>
+            <div class="market-actions">
+                <a class="market-button primary" th:href="@{/login}">Unlock Booking <span>-></span></a>
+                <a class="market-button secondary" th:href="@{/register/patient}">Patient Signup</a>
+            </div>
+        </div>
+
+        <div class="particle-stage" aria-label="Interactive appointment network visualization">
+            <canvas id="particleDome"></canvas>
+            <div class="particle-caption glass-chip">
+                <span class="pulse-dot"></span>
+                Live appointment network
+            </div>
         </div>
     </section>
 </main>
+
+<section class="market-strip" id="workflow" aria-label="Platform workflow">
+    <article class="market-card glass-card">
+        <span>01</span>
+        <h2>Patients discover verified doctors.</h2>
+        <p>Search by specialization and city, then choose an available slot without manual back-and-forth.</p>
+    </article>
+    <article class="market-card glass-card">
+        <span>02</span>
+        <h2>Doctors control their availability.</h2>
+        <p>Generate appointment slots, approve patient requests, and complete visits from one clean queue.</p>
+    </article>
+    <article class="market-card glass-card" id="trust">
+        <span>03</span>
+        <h2>Admins keep the system trusted.</h2>
+        <p>Approve doctor profiles, manage users, and track appointment status across the platform.</p>
+    </article>
+</section>
+
+<script>
+    const canvas = document.querySelector("#particleDome");
+    const ctx = canvas.getContext("2d");
+    const stage = document.querySelector(".particle-stage");
+    const particles = [];
+    const pointer = { x: 0, y: 0, active: false };
+    let width = 0;
+    let height = 0;
+    let frame = 0;
+
+    function resizeCanvas() {
+        const rect = stage.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        width = rect.width;
+        height = rect.height;
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        canvas.style.width = `${width}px`;
+        canvas.style.height = `${height}px`;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        buildParticles();
+    }
+
+    function buildParticles() {
+        particles.length = 0;
+        const count = Math.max(480, Math.floor(width * 0.68));
+        const centerX = width / 2;
+        const baseY = height * 0.94;
+        const radiusX = width * 0.34;
+        const radiusY = height * 0.56;
+
+        for (let i = 0; i < count; i += 1) {
+            const angle = Math.random() * Math.PI;
+            const depth = Math.random();
+            const ring = Math.sqrt(Math.random());
+            const x = centerX + Math.cos(angle) * radiusX * ring;
+            const y = baseY - Math.sin(angle) * radiusY * ring;
+            const z = depth * 2 - 1;
+            particles.push({
+                x,
+                y,
+                baseX: x,
+                baseY: y,
+                z,
+                size: 0.8 + Math.random() * 2.2,
+                drift: Math.random() * Math.PI * 2,
+                speed: 0.004 + Math.random() * 0.012,
+                alpha: 0.28 + Math.random() * 0.64
+            });
+        }
+    }
+
+    function draw() {
+        frame += 1;
+        ctx.clearRect(0, 0, width, height);
+
+        const glow = ctx.createRadialGradient(width * 0.62, height * 0.54, 0, width * 0.62, height * 0.54, width * 0.48);
+        glow.addColorStop(0, "rgba(38, 255, 232, 0.28)");
+        glow.addColorStop(0.42, "rgba(0, 151, 147, 0.12)");
+        glow.addColorStop(1, "rgba(0, 0, 0, 0)");
+        ctx.fillStyle = glow;
+        ctx.fillRect(0, 0, width, height);
+
+        particles.forEach((particle) => {
+            const wave = Math.sin(frame * particle.speed + particle.drift) * 10;
+            let x = particle.baseX + wave * particle.z;
+            let y = particle.baseY + Math.cos(frame * particle.speed + particle.drift) * 7;
+
+            if (pointer.active) {
+                const dx = x - pointer.x;
+                const dy = y - pointer.y;
+                const distance = Math.max(Math.hypot(dx, dy), 1);
+                const force = Math.max(0, 150 - distance) / 150;
+                x += (dx / distance) * force * 24;
+                y += (dy / distance) * force * 24;
+            }
+
+            const twinkle = 0.72 + Math.sin(frame * 0.025 + particle.drift) * 0.28;
+            ctx.beginPath();
+            ctx.fillStyle = `rgba(167, 255, 244, ${particle.alpha * twinkle})`;
+            ctx.shadowColor = "rgba(48, 255, 232, 0.75)";
+            ctx.shadowBlur = 8;
+            ctx.arc(x, y, particle.size, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.shadowBlur = 0;
+        });
+
+        ctx.beginPath();
+        ctx.ellipse(width / 2, height * 0.95, width * 0.33, height * 0.06, 0, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(31, 255, 231, 0.08)";
+        ctx.fill();
+
+        requestAnimationFrame(draw);
+    }
+
+    stage.addEventListener("pointermove", (event) => {
+        const rect = stage.getBoundingClientRect();
+        pointer.x = event.clientX - rect.left;
+        pointer.y = event.clientY - rect.top;
+        pointer.active = true;
+    });
+
+    stage.addEventListener("pointerleave", () => {
+        pointer.active = false;
+    });
+
+    document.querySelectorAll(".market-card").forEach((card) => {
+        card.addEventListener("pointermove", (event) => {
+            const rect = card.getBoundingClientRect();
+            card.style.setProperty("--mx", `${event.clientX - rect.left}px`);
+            card.style.setProperty("--my", `${event.clientY - rect.top}px`);
+        });
+    });
+
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+    draw();
+</script>
 </body>
 </html>

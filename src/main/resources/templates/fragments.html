@@ -17,6 +17,7 @@
         <a class="button small ghost" th:if="${session.role != null and session.role.name() == 'DOCTOR'}" th:href="@{/doctor/slots}">Slots</a>
         <a class="button small ghost" th:if="${session.role != null and session.role.name() == 'DOCTOR'}" th:href="@{/doctor/appointments}">Appointments</a>
         <a class="button small ghost" th:if="${session.role != null and session.role.name() == 'PATIENT'}" th:href="@{/patient/doctors}">Find Doctors</a>
+        <a class="button small ghost" th:if="${session.role != null and session.role.name() == 'PATIENT'}" th:href="@{/patient/recommendations}">Smart Match</a>
         <a class="button small ghost" th:if="${session.role != null}" th:href="@{/logout}">Logout</a>
     </div>
 </nav>

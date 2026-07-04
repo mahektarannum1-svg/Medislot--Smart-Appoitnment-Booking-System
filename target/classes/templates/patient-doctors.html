@@ -5,6 +5,7 @@
 <nav th:replace="~{fragments :: nav('MediSlot Patient')}"></nav>
 <main class="container">
     <h1>Find Verified Doctors</h1>
+    <p><a class="button primary" th:href="@{/patient/recommendations}">Use Smart Doctor Match</a></p>
     <section class="panel">
         <form th:action="@{/patient/doctors}" method="get" class="filter-bar">
             <select name="specializationId">

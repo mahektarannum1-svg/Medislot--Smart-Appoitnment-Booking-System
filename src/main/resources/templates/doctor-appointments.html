@@ -18,7 +18,11 @@
                         <form th:action="@{/doctor/appointments/{id}/approve(id=${a.id})}" method="post"><button class="button success small">Approve</button></form>
                         <form th:action="@{/doctor/appointments/{id}/reject(id=${a.id})}" method="post"><button class="button danger small">Reject</button></form>
                     </div>
-                    <form th:if="${a.status.name() == 'APPROVED'}" th:action="@{/doctor/appointments/{id}/complete(id=${a.id})}" method="post">
+                    <form th:if="${a.status.name() == 'APPROVED'}" th:action="@{/doctor/appointments/{id}/complete(id=${a.id})}" method="post" class="stacked-form">
+                        <input name="diagnosis" placeholder="Diagnosis" required>
+                        <textarea name="medicines" placeholder="Medicines / prescription" required></textarea>
+                        <textarea name="notes" placeholder="Visit notes"></textarea>
+                        <input type="date" name="followUpDate">
                         <button class="button primary small">Complete</button>
                     </form>
                 </td>

@@ -94,10 +94,17 @@ public class DoctorController {
     }
 
     @PostMapping("/appointments/{id}/complete")
-    public String complete(@PathVariable Long id, HttpSession session) {
+    public String complete(
+            @PathVariable Long id,
+            @RequestParam String diagnosis,
+            @RequestParam String medicines,
+            @RequestParam(required = false) String notes,
+            @RequestParam(required = false) LocalDate followUpDate,
+            HttpSession session
+    ) {
         Long doctorId = requireDoctor(session);
         if (doctorId == null) return "redirect:/login";
-        doctorService.completeAppointment(id, doctorId);
+        doctorService.completeAppointment(id, doctorId, diagnosis, medicines, notes, followUpDate);
         return "redirect:/doctor/appointments?completed";
     }
 

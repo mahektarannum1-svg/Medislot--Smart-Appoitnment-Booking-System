@@ -8,6 +8,7 @@
     <div class="alert success" th:if="${param.booked}">Appointment requested. Doctor approval pending.</div>
     <div class="alert success" th:if="${param.cancelled}">Appointment cancelled.</div>
     <div class="alert success" th:if="${param.reviewed}">Review submitted.</div>
+    <div class="alert success" th:if="${param.waitlisted}">You joined the waitlist. You will be notified when a slot opens.</div>
     <section class="panel">
         <div class="panel-title"><h2>My Appointments</h2><a th:href="@{/patient/doctors}">Book New</a></div>
         <table>
@@ -29,6 +30,42 @@
                 </td>
             </tr>
         </table>
+    </section>
+    <section class="panel mt">
+        <h2>Waitlist</h2>
+        <p th:if="${#lists.isEmpty(waitlist)}" class="muted">No waitlist requests.</p>
+        <table th:unless="${#lists.isEmpty(waitlist)}">
+            <tr><th>Doctor</th><th>Reason</th><th>Status</th><th>Requested</th></tr>
+            <tr th:each="w : ${waitlist}">
+                <td th:text="${w.doctor.name}"></td>
+                <td th:text="${w.reason}"></td>
+                <td><span class="status" th:text="${w.status}"></span></td>
+                <td th:text="${w.createdAt}"></td>
+            </tr>
+        </table>
+    </section>
+    <section class="panel mt">
+        <h2>Patient History</h2>
+        <p th:if="${#lists.isEmpty(histories)}" class="muted">No completed visit history yet.</p>
+        <table th:unless="${#lists.isEmpty(histories)}">
+            <tr><th>Visited</th><th>Doctor</th><th>Reason</th><th>Diagnosis</th><th>Medicines</th></tr>
+            <tr th:each="h : ${histories}">
+                <td th:text="${h.visitedAt}"></td>
+                <td th:text="${h.doctor.name}"></td>
+                <td th:text="${h.visitReason}"></td>
+                <td th:text="${h.diagnosis}"></td>
+                <td th:text="${h.medicines}"></td>
+            </tr>
+        </table>
+    </section>
+    <section class="panel mt">
+        <h2>Prescriptions</h2>
+        <p th:if="${#lists.isEmpty(prescriptions)}" class="muted">No prescriptions yet.</p>
+        <div class="notice" th:each="p : ${prescriptions}">
+            <strong th:text="${p.appointment.doctor.name + ' | ' + p.diagnosis}"></strong>
+            <p th:text="${p.medicines}"></p>
+            <p class="muted" th:if="${p.followUpDate != null}" th:text="${'Follow-up: ' + p.followUpDate}"></p>
+        </div>
     </section>
     <section class="panel mt">
         <h2>Notifications</h2>
